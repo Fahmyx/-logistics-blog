@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decoding Logistics Efficiency: A Quantitative Search for Supply Chain Alpha</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1612;
+    --ink-light: #3d3530;
+    --ink-muted: #7a6f68;
+    --cream: #faf8f4;
+    --warm-white: #f5f2ec;
+    --accent: #c8480a;
+    --accent-light: #e8d4c8;
+    --accent-pale: #fdf0ea;
+    --rule: #ddd5cb;
+    --highlight: #f0e8d8;
+  }
+
+  html { font-size: 18px; scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 300;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+  .site-header .pub-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .site-header .meta-nav {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-family: 'Source Serif 4', serif;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3.5rem;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 3px;
+    background: var(--accent);
+    margin-bottom: 2rem;
+  }
+  .eyebrow {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.1rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.12;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.15rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-light);
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+    border-left: 3px solid var(--accent-light);
+    padding-left: 1.2rem;
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+  }
+  .avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent) 0%, #8b2500 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .byline-text .author {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+  }
+  .byline-text .date {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-top: 0.1rem;
+  }
+
+  /* ── HERO IMAGE STRIP ── */
+  .hero-visual {
+    max-width: 100%;
+    margin: 0 0 0;
+    overflow: hidden;
+    height: 6px;
+    background: linear-gradient(90deg, var(--accent) 0%, #e8900a 40%, var(--accent-light) 100%);
+  }
+
+  /* ── ARTICLE BODY ── */
+  .article-body {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 3.5rem 2rem 6rem;
+  }
+
+  /* Sections */
+  .section { margin-bottom: 3.5rem; }
+
+  .section-label {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--accent-light);
+    max-width: 3rem;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin-bottom: 1.4rem;
+    color: var(--ink-light);
+    font-size: 1rem;
+    font-weight: 300;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    margin: 2.5rem 0;
+    padding: 2rem 2.25rem;
+    background: var(--accent-pale);
+    border-left: 4px solid var(--accent);
+    position: relative;
+  }
+  .pull-quote::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    color: var(--accent-light);
+    line-height: 1;
+    position: absolute;
+    top: -0.5rem;
+    left: 1.5rem;
+  }
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.55;
+    margin: 0;
+    padding-top: 1.5rem;
+  }
+
+  /* Data callout cards */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin: 2.5rem 0;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .metric-card {
+    background: var(--warm-white);
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+  }
+  .metric-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .metric-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1.3;
+  }
+
+  /* Code / method highlight */
+  .method-block {
+    background: var(--ink);
+    border-radius: 3px;
+    padding: 1.75rem 2rem;
+    margin: 2.25rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .method-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #e8900a);
+  }
+  .method-block .method-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .method-block p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: #c8bfb6;
+    line-height: 1.75;
+    margin: 0;
+  }
+  .method-block span.keyword { color: #e8900a; }
+  .method-block span.string  { color: #98c379; }
+  .method-block span.comment { color: #5c6370; font-style: italic; }
+
+  /* Finding list */
+  .finding-list { list-style: none; margin: 1.5rem 0 2rem; }
+  .finding-list li {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: flex-start;
+  }
+  .finding-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .finding-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: var(--accent-light);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 2.5rem;
+    text-align: right;
+    padding-top: 0.15rem;
+  }
+  .finding-content strong {
+    display: block;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+    margin-bottom: 0.3rem;
+  }
+  .finding-content p {
+    font-size: 0.9rem;
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  /* Horizontal rule */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 3.5rem 0;
+    position: relative;
+  }
+  .section-divider::after {
+    content: '◆';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--cream);
+    padding: 0 0.75rem;
+    color: var(--accent-light);
+    font-size: 0.7rem;
+  }
+
+  /* Closing */
+  .closing-box {
+    background: var(--warm-white);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    padding: 2rem 2.25rem;
+    margin-top: 2.5rem;
+  }
+  .closing-box .closing-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+  .closing-box p {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  /* Tags */
+  .tags {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border: 1px solid var(--rule);
+    padding: 0.3rem 0.75rem;
+    border-radius: 1px;
+    transition: border-color 0.2s, color 0.2s;
+    cursor: default;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero { animation: fadeUp 0.65s ease both; }
+  .section { animation: fadeUp 0.55s ease both; }
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.18s; }
+  .section:nth-child(3) { animation-delay: 0.26s; }
+  .section:nth-child(4) { animation-delay: 0.34s; }
+  .section:nth-child(5) { animation-delay: 0.42s; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 3rem 1.25rem 2rem; }
+    .article-body { padding: 2.5rem 1.25rem 4rem; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <span class="pub-name">Supply Chain Perspectives</span>
+  <span class="meta-nav">Operations · Data · Strategy</span>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <p class="eyebrow">Deep Dive · Logistics Analytics</p>
+  <h1>Decoding Logistics Efficiency: A Quantitative Search for Supply Chain Alpha</h1>
+  <p class="subtitle">How statistical correlation and cross-regional data reconciliation helped bridge the gap between European operational efficiency and North American logistics costs — and what the math revealed.</p>
+  <div class="byline">
+    <div class="avatar">FF</div>
+    <div class="byline-text">
+      <div class="author">Fahmy Farok · Supply Chain Data Analyst · Celestica</div>
+      <div class="date">16-month embedded engagement · Global Operations</div>
+    </div>
+  </div>
+</div>
+<div class="hero-visual"></div>
+
+<!-- Body -->
+<article class="article-body">
+
+  <!-- Section 1 -->
+  <div class="section">
+    <div class="section-label">The Problem</div>
+    <h2>Noticing the Efficiency Gap</h2>
+    <p>Data tells stories — but only if you ask the right questions. During my 16-month tenure as a Data Analyst at Celestica, embedded within the intersection of supply chain operations and executive decision-making, one persistent anomaly commanded my attention: a statistically significant divergence in carrier and import costs between our site in Oradea, Romania and our North American counterparts operating at comparable shipping volumes.</p>
+    <p>The discrepancy wasn't marginal. It was consistent, measurable, and directional — meaning it wasn't noise. It was signal. The question was never simply <em>what</em> the gap was, but <em>why</em> it existed, and more critically, whether it was transferable.</p>
+
+    <div class="pull-quote">
+      <p>Operational excellence is not a philosophy. It is the residue of rigorous, repeatable mathematical analysis applied at the point where complexity creates cost.</p>
+    </div>
+
+    <p>In logistics, cost is notoriously resistant to clean attribution. Carrier contracts layer over fuel surcharges, which layer over import duties and customs classifications, which interact unpredictably with regional infrastructure constraints, lane availability, and broker relationships. This complexity is precisely where surface-level reporting fails — and where quantitative analysis earns its keep.</p>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- Section 2 -->
+  <div class="section">
+    <div class="section-label">The Methodology</div>
+    <h2>Moving Beyond Reporting: A Financial Mathematics Lens on Logistics</h2>
+    <p>My academic background in Financial Mathematics trained me to treat operational data the way a quantitative analyst treats market data: search for factor exposures, isolate variables, and resist the temptation to conflate correlation with causation. Applied to supply chain operations, this means designing rigorous data-reconciliation frameworks before drawing any conclusions.</p>
+    <p>The project began with a structured extraction pipeline. SQL served as the primary instrument for pulling disaggregated shipment records, carrier invoices, and import duty filings from our operational data warehouse — spanning multiple quarters, trade lanes, and carrier relationships across both the Romanian and North American operations.</p>
+
+    <div class="method-block">
+      <div class="method-title">// Analytical Approach — Core Stack</div>
+      <p>
+        <span class="keyword">EXTRACT</span>  — SQL queries across multi-region shipment tables<br>
+        <span class="keyword">TRANSFORM</span> — Python (Pandas) for normalization, outlier removal,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;and lane-level cost indexing<br>
+        <span class="keyword">MODEL</span>     — Linear Regression on carrier-mix vs. cost efficiency<br>
+        <span class="keyword">VISUALIZE</span> — Power BI dashboards for cross-functional visibility<br>
+        <span class="comment">// Goal: isolate transferable efficiency factors from regional noise</span>
+      </p>
+    </div>
+
+    <p>With Pandas, we normalized cost data across currency fluctuations and volume differentials — ensuring that any efficiency signal we identified in Oradea was genuinely structural, not an artifact of favorable exchange rates or temporarily depressed fuel costs during the observation window.</p>
+    <p>The analytical focus converged on three diagnostic dimensions:</p>
+
+    <ul class="finding-list">
+      <li>
+        <span class="finding-num">01</span>
+        <div class="finding-content">
+          <strong>Carrier Consolidation Patterns</strong>
+          <p>How frequently were sub-optimal, low-volume shipments being consolidated into higher-efficiency loads? We measured consolidation rates at the lane level and modeled the marginal cost impact of each consolidation event.</p>
+        </div>
+      </li>
+      <li>
+        <span class="finding-num">02</span>
+        <div class="finding-content">
+          <strong>Trade Lane Utilization & Lead Time Optimization</strong>
+          <p>Were specific inbound and outbound lanes in Oradea generating structural cost advantages? We mapped carrier selection against lane-level lead times to identify under-utilized routing that North American operations had not yet adopted.</p>
+        </div>
+      </li>
+      <li>
+        <span class="finding-num">03</span>
+        <div class="finding-content">
+          <strong>Import Regulatory Precision & Data Integrity</strong>
+          <p>We examined the quality and consistency of customs declaration data — harmonized tariff codes, declared values, and commodity classifications — as a downstream driver of duty costs and clearance delays.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- Section 3 -->
+  <div class="section">
+    <div class="section-label">The Discovery</div>
+    <h2>What the Regression Revealed</h2>
+    <p>After several iterative rounds of model refinement and data validation, the analysis produced a clear finding: the Oradea site's cost advantage was not accidental. It was the product of a specific, reproducible carrier-mix strategy operating in conjunction with highly disciplined import compliance practices — two factors that, in isolation, yielded modest savings, but in combination, generated compounding efficiency gains that their North American counterparts had not yet systematically exploited.</p>
+    <p>Specifically, the linear regression identified a statistically robust correlation between Oradea's carrier consolidation rate, their utilization of select European trade corridors, and their customs declaration accuracy scores — and their sustained reduction in total landed logistics costs relative to volume benchmarks.</p>
+    <p>The North American operations, by contrast, were operating with higher carrier fragmentation, less consistent lane optimization, and a measurably higher rate of customs corrections and re-filings — each of which carried discrete, quantifiable cost implications that aggregated into a significant per-unit logistics premium.</p>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <span class="metric-num">70%</span>
+      <span class="metric-label">Increase in metric visibility for cross-functional leadership via Power BI</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-num">50%</span>
+      <span class="metric-label">Potential logistics cost savings identified through applied European strategies</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-num">16</span>
+      <span class="metric-label">Months of embedded analysis spanning multi-region operations</span>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- Section 4 -->
+  <div class="section">
+    <div class="section-label">The Impact</div>
+    <h2>From Insight to Infrastructure</h2>
+    <p>Data analysis without communication infrastructure is, ultimately, a private exercise. Findings that live in notebooks and SQL scripts don't drive organizational change. The second phase of this project was therefore dedicated to making the analytical outputs accessible, persistent, and actionable for decision-makers who needed real-time visibility — not quarterly retrospective reports.</p>
+    <p>I engineered a suite of automated Power BI dashboards that surfaced the key efficiency metrics identified in the regression analysis — carrier consolidation rates, lane utilization indexes, and customs declaration accuracy scores — refreshed on a rolling basis and distributed to cross-functional leadership across logistics, finance, and procurement. The result was a 70% improvement in executive visibility into the specific operational levers driving logistics cost variance.</p>
+    <p>The strategic output of the project — a structured roadmap for applying Oradea's carrier-mix and compliance practices to North American operations — identified approximately 50% in actionable logistics cost savings relative to then-current baseline expenditure. This was not a theoretical projection. It was a replication framework: the same variables, applied at scale, in a new operating context.</p>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- Section 5 -->
+  <div class="section">
+    <div class="section-label">The Takeaway</div>
+    <h2>Mathematics as a Strategic Business Instrument</h2>
+    <p>The most important lesson from this engagement was not about logistics per se. It was about the nature of operational intelligence. Supply chain data, in its raw form, is almost always too complex, too noisy, and too contextual to yield insight through observation alone. It requires the same analytical rigour that financial practitioners apply to market data: systematic decomposition, factor isolation, and regression-based attribution.</p>
+    <p>Efficiency gaps between regional operations rarely persist because of geography or circumstance. They persist because the right questions haven't been formalized, the right data hasn't been extracted, and the right analytical framework hasn't been brought to bear. Once those conditions are met, the gap typically reveals itself as a set of tractable, transferable practices — not a structural inevitability.</p>
+
+    <div class="pull-quote">
+      <p>The competitive advantage was already inside the organization. The work was finding it, naming it, and building the infrastructure to move it across borders.</p>
+    </div>
+
+    <p>What this project ultimately demonstrated is that the highest-value application of quantitative analysis in operations is not forecasting or optimization in isolation — it is translation: the ability to take proven efficiency from one context and rigorously reconstruct the conditions that made it possible somewhere new.</p>
+  </div>
+
+  <!-- Closing -->
+  <div class="closing-box">
+    <div class="closing-label">About This Analysis</div>
+    <p>This project was conducted during a 16-month engagement at Celestica, spanning international logistics operations across European and North American sites. All figures are drawn from internal analysis. Data has been aggregated and generalized in accordance with confidentiality obligations.</p>
+  </div>
+
+  <!-- Tags -->
+  <div class="tags">
+    <span class="tag">Supply Chain</span>
+    <span class="tag">Logistics Analytics</span>
+    <span class="tag">Python</span>
+    <span class="tag">SQL</span>
+    <span class="tag">Linear Regression</span>
+    <span class="tag">Power BI</span>
+    <span class="tag">Operations</span>
+    <span class="tag">Cost Reduction</span>
+  </div>
+
+</article>
+
+</body>
+</html>
